@@ -103,7 +103,7 @@ const MAIN_MENU_OPTIONS: MainMenuOption[] = [
             action: "dir-localidad",
             label: "Mantenedor de Localidades",
             boundedContext: "Direcciones",
-            entryUseCase: "Pendiente",
+            entryUseCase: "LocalidadSearch / Create / Edit",
           },
         ],
       },

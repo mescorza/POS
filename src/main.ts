@@ -13,6 +13,7 @@ import { ExpressRegionRouter } from "./lib/Region/infrastructure/ExpressRegionRo
 import { ExpressCiudadRouter } from "./lib/Ciudad/infrastructure/ExpressCiudadRouter";
 import { ExpressComunaRouter } from "./lib/Comuna/infrastructure/ExpressComunaRouter";
 import { ExpressProvinciaRouter } from "./lib/Provincia/infrastructure/ExpressProvinciaRouter";
+import { ExpressLocalidadRouter } from "./lib/Localidad/infrastructure/ExpressLocalidadRouter";
 
 const app = express();
 
@@ -31,6 +32,7 @@ app.use(ExpressRegionRouter);
 app.use(ExpressCiudadRouter);
 app.use(ExpressComunaRouter);
 app.use(ExpressProvinciaRouter);
+app.use(ExpressLocalidadRouter);
 
 app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
   if (err instanceof Error) {
