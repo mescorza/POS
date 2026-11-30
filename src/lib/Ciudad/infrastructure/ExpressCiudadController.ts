@@ -40,12 +40,13 @@ export class ExpressCiudadController {
     }
   }
 
-  /** POST /ciudades  { nombre, regionId, saad, saadDescripcion } -> 201 con la ciudad creada. */
+  /** POST /ciudades  { id, nombre, regionId, saad, saadDescripcion } -> 201 con la ciudad creada. */
   async create(req: Request, res: Response, next: NextFunction) {
     try {
       if (!create) return res.status(503).json({ message: "DATABASE_URL no configurado" });
       const b = req.body ?? {};
       const creada = await create.run({
+        id: Number(b.id),
         nombre: str(b.nombre),
         regionId: Number(b.regionId),
         saad: str(b.saad),

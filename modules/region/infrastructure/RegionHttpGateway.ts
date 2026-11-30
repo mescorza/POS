@@ -22,6 +22,8 @@ export interface RegionSearchResult {
 
 /** Campos del alta (POST /regiones). El código lo genera la base. */
 export interface RegionCreateInput {
+  /** Código que digita el usuario. */
+  id: number;
   nombre: string;
   paisId: number;
   saad: string;
@@ -31,11 +33,11 @@ export interface RegionCreateInput {
 
 export class RegionHttpGateway {
   /** Cambia los datos de la región (el código no cambia); devuelve el registro guardado. */
-  update(id: number, input: RegionCreateInput): Promise<RegionListItem> {
+  update(id: number, input: Omit<RegionCreateInput, "id">): Promise<RegionListItem> {
     return httpJson("PUT", `/regiones/${id}`, input);
   }
 
-  /** Devuelve la región creada, con el código que asignó la base. */
+  /** Devuelve el registro creado. */
   create(input: RegionCreateInput): Promise<RegionListItem> {
     return httpJson("POST", "/regiones", input);
   }

@@ -108,13 +108,13 @@ export class PostgresRegionRepository implements RegionRepository {
     return r.rows.length > 0;
   }
 
-  /** region_id lo genera la identity (GENERATED ALWAYS): no se informa. externalid queda NULL. */
-  async create(v: RegionCreateValues): Promise<number> {
+  /** El código (region_id) lo digita el usuario: se inserta tal cual. externalid queda NULL. */
+  async create(id: number, v: RegionCreateValues): Promise<number> {
     const r = await this.client.query(
-      `INSERT INTO pos.region (nombre, pais_id, saad_codigo, saad_descripcion, externalid)
-       VALUES ($1, $2, $3, $4, NULL)
+      `INSERT INTO pos.region (region_id, nombre, pais_id, saad_codigo, saad_descripcion, externalid)
+       VALUES ($1, $2, $3, $4, $5, NULL)
        RETURNING region_id`,
-      [v.nombre, v.paisId, v.saad, v.saadDescripcion]
+      [id, v.nombre, v.paisId, v.saad, v.saadDescripcion]
     );
     return Number(r.rows[0].region_id);
   }

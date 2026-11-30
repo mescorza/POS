@@ -1,5 +1,5 @@
 /**
- * Maestro de ciudades (esquema `pos`, tabla pos.ciudad; PK ciudad_id, identity).
+ * Maestro de ciudades (esquema `pos`, tabla pos.ciudad; PK ciudad_id).
  * Cuelga de una región (region_id) y lo referencian pos.comuna y pos.proveedor
  * por ciudad_id (sin FK declarada).
  */
@@ -27,7 +27,7 @@ export interface CiudadSearchResult {
   pageSize: number;
 }
 
-/** Datos ya normalizados que se guardan en un alta (ciudad_id lo genera la base). */
+/** Datos ya normalizados que se guardan en un alta (el código lo digita el usuario). */
 export interface CiudadCreateValues {
   nombre: string;
   regionId: number;
@@ -38,8 +38,8 @@ export interface CiudadCreateValues {
 export interface CiudadRepository {
   search(q: string, page: number, pageSize: number): Promise<CiudadSearchResult>;
   getById(id: number): Promise<CiudadListItem | null>;
-  /** Inserta la ciudad; ciudad_id lo asigna la identity. externalid queda NULL. Devuelve el id. */
-  create(values: CiudadCreateValues): Promise<number>;
+  /** Inserta la ciudad con el código que digitó el usuario (ciudad_id no es automático). externalid queda NULL. Devuelve el id. */
+  create(id: number, values: CiudadCreateValues): Promise<number>;
   /** Cambia nombre, región, SAAD código y SAAD descripción. No toca ciudad_id ni externalid. */
   update(id: number, values: CiudadCreateValues): Promise<void>;
   /**

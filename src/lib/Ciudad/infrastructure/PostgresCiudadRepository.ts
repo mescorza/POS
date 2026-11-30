@@ -75,13 +75,13 @@ export class PostgresCiudadRepository implements CiudadRepository {
     return r.rows.length > 0;
   }
 
-  /** ciudad_id lo genera la identity (GENERATED ALWAYS): no se informa. externalid queda NULL. */
-  async create(v: CiudadCreateValues): Promise<number> {
+  /** El código (ciudad_id) lo digita el usuario: se inserta tal cual. externalid queda NULL. */
+  async create(id: number, v: CiudadCreateValues): Promise<number> {
     const r = await this.client.query(
-      `INSERT INTO pos.ciudad (nombre, region_id, saad_codigo, saad_descripcion, externalid)
-       VALUES ($1, $2, $3, $4, NULL)
+      `INSERT INTO pos.ciudad (ciudad_id, nombre, region_id, saad_codigo, saad_descripcion, externalid)
+       VALUES ($1, $2, $3, $4, $5, NULL)
        RETURNING ciudad_id`,
-      [v.nombre, v.regionId, v.saad, v.saadDescripcion]
+      [id, v.nombre, v.regionId, v.saad, v.saadDescripcion]
     );
     return Number(r.rows[0].ciudad_id);
   }

@@ -15,7 +15,7 @@ import { RegionHttpGateway, RegionSearchResult } from "../../infrastructure/Regi
  * Teclas: ↑↓ mueve, AvPág/RePág pagina, Inicio/Fin salta, F2 busca,
  * F3 nuevo, F4 editar, Esc/F9 vuelve. En el formulario: Enter avanza al campo
  * siguiente (en País abre el pop-up de búsqueda; en el último graba), F5
- * graba, Esc cancela. El código lo genera la base y no se cambia. El país sólo
+ * graba, Esc cancela. El código lo digita el usuario en el alta y no se cambia. El país sólo
  * se puede cambiar si la región no tiene ciudades ni proveedores (lo valida el
  * servidor). La baja vendrá en una etapa siguiente.
  */
@@ -26,18 +26,18 @@ export interface RegionMaintenancePageProps {
 const PAGE_SIZE = 15;
 const DEBOUNCE_MS = 250;
 const MAX = { nombre: 100, saad: 8, saadDescripcion: 100 } as const;
-/** Posición del campo País entre los campos enfocables del formulario (sin Código). */
-const PAIS_FIELD = 0;
 const headerSpan = { fontWeight: "bold", color: "var(--pos-fg)" } as const;
 
 interface Draft {
+  /** Código que digita el usuario (sólo dígitos). */
+  codigo: string;
   paisId: number | null;
   pais: string;
   nombre: string;
   saad: string;
   saadDescripcion: string;
 }
-const EMPTY: Draft = { paisId: null, pais: "", nombre: "", saad: "", saadDescripcion: "" };
+const EMPTY: Draft = { codigo: "", paisId: null, pais: "", nombre: "", saad: "", saadDescripcion: "" };
 
 const gateway = new RegionHttpGateway();
 const paises = new PaisHttpGateway();
@@ -111,9 +111,13 @@ export function RegionMaintenancePage({ onBack }: RegionMaintenancePageProps) {
   const total = result?.total ?? 0;
   const totalPages = Math.max(Math.ceil(total / PAGE_SIZE), 1);
 
-  /** Campos enfocables del formulario, sin el Código (primero y de sólo lectura). */
-  const fields = (): HTMLInputElement[] =>
-    Array.from(formRef.current?.querySelectorAll("input") ?? []).slice(1) as HTMLInputElement[];
+  /** Campos enfocables del formulario. En la edición el Código es de sólo lectura y se omite. */
+  const fields = (): HTMLInputElement[] => {
+    const all = Array.from(formRef.current?.querySelectorAll("input") ?? []) as HTMLInputElement[];
+    return editingId !== null ? all.slice(1) : all;
+  };
+  /** Posición del campo padre entre los enfocables: tras el Código, que en el alta es editable. */
+  const parentField = editingId !== null ? 0 : 1;
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }));
 
@@ -123,6 +127,7 @@ export function RegionMaintenancePage({ onBack }: RegionMaintenancePageProps) {
     const r = items[selectedIndex];
     if (!r) return;
     const d: Draft = {
+      codigo: String(r.id),
       paisId: r.paisId,
       pais: r.pais,
       nombre: r.nombre,
@@ -158,6 +163,10 @@ export function RegionMaintenancePage({ onBack }: RegionMaintenancePageProps) {
     if (saving) return;
     const editing = editingId !== null;
     const title = editing ? "No se pudo guardar la región" : "No se pudo crear la región";
+    if (!editing && !draft.codigo) {
+      setFormError({ title, message: "Código es obligatorio: digítelo (número entero, no puede repetirse)." });
+      return;
+    }
     if (draft.paisId === null) {
       setFormError({ title, message: "País es obligatorio. Elíjalo con Enter o F2." });
       return;
@@ -176,7 +185,7 @@ export function RegionMaintenancePage({ onBack }: RegionMaintenancePageProps) {
         // Se queda en la misma página y filtro; sólo se recarga y se reselecciona.
         keepId.current = guardada.id;
       } else {
-        const creada = await gateway.create(input);
+        const creada = await gateway.create({ id: Number(draft.codigo), ...input });
         setNote(`Región creada: ${creada.id} - ${creada.nombre} (${creada.pais}).`);
         // La nueva debe verse en la lista: se filtra por su nombre.
         setSearchQuery(creada.nombre);
@@ -196,7 +205,7 @@ export function RegionMaintenancePage({ onBack }: RegionMaintenancePageProps) {
   };
 
   const openPaisLookup = () => {
-    lookupOrigin.current = fields()[PAIS_FIELD] ?? null;
+    lookupOrigin.current = fields()[parentField] ?? null;
     setLookupOpen(true);
   };
 
@@ -228,13 +237,13 @@ export function RegionMaintenancePage({ onBack }: RegionMaintenancePageProps) {
       switch (event.key) {
         case "Enter":
           event.preventDefault();
-          if (idx === PAIS_FIELD) openPaisLookup();
+          if (idx === parentField) openPaisLookup();
           else if (idx >= 0 && idx < all.length - 1) all[idx + 1].focus();
           else void save();
           return;
         case "F2":
           event.preventDefault();
-          if (idx === PAIS_FIELD) openPaisLookup();
+          if (idx === parentField) openPaisLookup();
           return;
         case "F5":
           event.preventDefault();
@@ -338,18 +347,22 @@ export function RegionMaintenancePage({ onBack }: RegionMaintenancePageProps) {
             <p style={{ margin: "0 0 8px", color: "var(--pos-fg-highlight)" }}>
               {editingId !== null ? "EDITAR REGIÓN" : "NUEVA REGIÓN"}
             </p>
-            <PosField
-              label="Código"
-              value={editingId !== null ? String(editingId) : "(automático)"}
-              onChange={() => undefined}
-              readOnly
-            />
+            {editingId !== null ? (
+              <PosField label="Código" value={String(editingId)} onChange={() => undefined} readOnly />
+            ) : (
+              <PosField
+                label="Código"
+                value={draft.codigo}
+                onChange={(v) => set("codigo", v.replace(/\D/g, "").slice(0, 9))}
+                autoFocus
+              />
+            )}
             <PosField
               label="País"
               value={draft.paisId === null ? "" : `${draft.paisId} - ${draft.pais}`}
               onChange={() => undefined}
               readOnly
-              autoFocus
+              autoFocus={editingId !== null}
             />
             <PosField label="Nombre" value={draft.nombre} onChange={(v) => set("nombre", v.slice(0, MAX.nombre))} />
             <PosField
@@ -363,7 +376,7 @@ export function RegionMaintenancePage({ onBack }: RegionMaintenancePageProps) {
               onChange={(v) => set("saadDescripcion", v.slice(0, MAX.saadDescripcion))}
             />
             <p style={{ color: "var(--pos-fg-dim)", margin: "4px 0" }}>
-              SAAD descripción vacía = se usa el nombre. País: Enter o F2 para buscar.
+              El código lo digita el usuario (no puede repetirse). SAAD descripción vacía = se usa el nombre. País: Enter o F2 para buscar.
             </p>
             {confirmingDiscard && (
               <p style={{ color: "var(--pos-fg-highlight)" }}>¿Descartar los cambios? Enter = Sí, Esc = No</p>

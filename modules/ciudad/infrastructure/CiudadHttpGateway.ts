@@ -21,6 +21,8 @@ export interface CiudadSearchResult {
 }
 
 export interface CiudadCreateInput {
+  /** Código que digita el usuario. */
+  id: number;
   nombre: string;
   regionId: number;
   saad: string;
@@ -30,11 +32,11 @@ export interface CiudadCreateInput {
 
 export class CiudadHttpGateway {
   /** Cambia los datos de la ciudad (el código no cambia); devuelve el registro guardado. */
-  update(id: number, input: CiudadCreateInput): Promise<CiudadListItem> {
+  update(id: number, input: Omit<CiudadCreateInput, "id">): Promise<CiudadListItem> {
     return httpJson("PUT", `/ciudades/${id}`, input);
   }
 
-  /** Devuelve la ciudad creada, con el código que asignó la base. */
+  /** Devuelve el registro creado. */
   create(input: CiudadCreateInput): Promise<CiudadListItem> {
     return httpJson("POST", "/ciudades", input);
   }

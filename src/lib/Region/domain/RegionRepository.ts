@@ -1,5 +1,5 @@
 /**
- * Maestro de regiones (esquema `pos`, tabla pos.region; PK region_id, identity
+ * Maestro de regiones (esquema `pos`, tabla pos.region; PK region_id
  * ALWAYS). Cuelga de un país (pais_id) y lo referencian pos.ciudad,
  * pos.provincia y pos.proveedor (sin FK declarada).
  */
@@ -32,7 +32,7 @@ export interface RegionSearchResult {
   pageSize: number;
 }
 
-/** Datos ya normalizados que se guardan en un alta o edición (region_id lo genera/conserva la base). */
+/** Datos ya normalizados que se guardan en un alta o edición (el código lo digita el usuario en el alta; no cambia). */
 export interface RegionCreateValues {
   nombre: string;
   paisId: number;
@@ -43,11 +43,8 @@ export interface RegionCreateValues {
 export interface RegionRepository {
   search(q: string, page: number, pageSize: number): Promise<RegionSearchResult>;
   getById(id: number): Promise<RegionListItem | null>;
-  /**
-   * Inserta la región; region_id lo asigna la identity de la tabla (no hay que
-   * calcularlo ni bloquear). externalid queda NULL. Devuelve el id asignado.
-   */
-  create(values: RegionCreateValues): Promise<number>;
+  /** Inserta la región con el código que digitó el usuario (region_id no es automático). externalid queda NULL. Devuelve el id. */
+  create(id: number, values: RegionCreateValues): Promise<number>;
   /**
    * Cambia nombre, país, SAAD código y SAAD descripción. No toca region_id ni
    * externalid.

@@ -51,11 +51,12 @@ export class ExpressRegionController {
     }
   }
 
-  /** POST /regiones  { nombre, paisId, saad, saadDescripcion } -> 201 con la región creada. */
+  /** POST /regiones  { id, nombre, paisId, saad, saadDescripcion } -> 201 con la región creada. */
   async create(req: Request, res: Response, next: NextFunction) {
     try {
       if (!create) return res.status(503).json({ message: "DATABASE_URL no configurado" });
-      return res.status(201).json(await create.run(this.toInput(req.body ?? {})));
+      const body = req.body ?? {};
+      return res.status(201).json(await create.run({ ...this.toInput(body), id: Number(body.id) }));
     } catch (error) {
       if (error instanceof RegionDuplicadaError) return res.status(409).json({ message: error.message });
       if (error instanceof RegionInvalidError) return res.status(400).json({ message: error.message });
