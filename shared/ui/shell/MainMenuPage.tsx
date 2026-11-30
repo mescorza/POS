@@ -21,6 +21,8 @@ export interface MainMenuOption {
   label: string;
   boundedContext: string;
   entryUseCase: string;
+  /** Tabla que abre el mantenedor genérico (/tablas/:tipo). */
+  tabla?: string;
   /** Si existe, la opción abre un submenú con estas opciones. */
   children?: MainMenuOption[];
 }
@@ -128,7 +130,152 @@ const MAIN_MENU_OPTIONS: MainMenuOption[] = [
         action: "items",
         label: "Mantenedor de Items/Productos",
         boundedContext: "Item / Producto",
-        entryUseCase: "Pendiente",
+        entryUseCase: "Submenú: items y tablas de tipos y clasificaciones",
+        children: [
+          {
+            code: "01",
+            action: "item-producto",
+            label: "Mantención de Items/Productos",
+            boundedContext: "Item / Producto",
+            entryUseCase: "Pendiente",
+          },
+          {
+            code: "02",
+            action: "item-tipo",
+            label: "Mantención de Tipos de Items",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "tipoitems",
+          },
+          {
+            code: "03",
+            action: "item-marca",
+            label: "Mantención de Marcas",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "indice_marca",
+          },
+          {
+            code: "04",
+            action: "item-marca-producto",
+            label: "Mantención Marca-Producto",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "marca_producto",
+          },
+          {
+            code: "05",
+            action: "item-grupo",
+            label: "Mantención de Grupos de Items",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "grupo",
+          },
+          {
+            code: "06",
+            action: "item-subgrupo",
+            label: "Mantención de Sub-Grupos de Items",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "subgrupo",
+          },
+          {
+            code: "07",
+            action: "item-familia",
+            label: "Mantención de Familias de Items",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "familia",
+          },
+          {
+            code: "08",
+            action: "item-subfamilia",
+            label: "Mantención de Sub-Familias de Items",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "subfamilia",
+          },
+          {
+            code: "09",
+            action: "item-codigo-aplicacion",
+            label: "Mantención de Códigos de Aplicación",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "aplicacion",
+          },
+          {
+            code: "10",
+            action: "item-nivel-rotacion",
+            label: "Mantención de Niveles de Rotación",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "nivel_rotacion",
+          },
+          {
+            code: "11",
+            action: "item-medio-transporte",
+            label: "Mantención de Medios de Transporte",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "medio_transporte",
+          },
+          {
+            code: "12",
+            action: "item-tipo-precio",
+            label: "Mantención de Tipos de Precio",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "tipo_precio",
+          },
+          {
+            code: "13",
+            action: "item-moneda",
+            label: "Mantención de Monedas",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "moneda",
+          },
+          {
+            code: "14",
+            action: "item-ubicacion-embarque",
+            label: "Mantención de Ubicaciones de Embarque",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "ubicacion_embarque",
+          },
+          {
+            code: "15",
+            action: "item-unidad-medida",
+            label: "Mantención de Unidades de Medida",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "unidad_medida",
+          },
+          {
+            code: "16",
+            action: "item-origen",
+            label: "Mantención de Orígenes",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "origen",
+          },
+          {
+            code: "17",
+            action: "item-clasificacion-proveedor",
+            label: "Mantención de Clasificación de Proveedores",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "clasificacion_proveedor",
+          },
+          {
+            code: "18",
+            action: "item-categoria-proveedor",
+            label: "Mantención de Categorías de Proveedores",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "categoria_proveedor",
+          },
+        ],
       },
       {
         code: "03",
@@ -216,6 +363,9 @@ export function MainMenuPage({ onOptionConfirmed, user, initialLocation }: MainM
   const submenu = path.length ? path[path.length - 1] : null;
   const options = submenu?.children ?? MAIN_MENU_OPTIONS;
   const selectedOption = options[selectedIndex];
+  // Un submenú largo se compacta para que la ventana quepa sin desplazarse.
+  const compact = options.length > 12;
+  const rowPadding = compact ? 0 : 2;
   const bodyRef = usePosFocus<HTMLDivElement>("menu");
 
   const selectByCode = (code: string) => {
@@ -295,7 +445,7 @@ export function MainMenuPage({ onOptionConfirmed, user, initialLocation }: MainM
         onKeyDown={handleKeyDown}
         ref={bodyRef}
       >
-        <p style={{ margin: "0 0 16px" }}>
+        <p style={{ margin: compact ? "0 0 8px" : "0 0 16px" }}>
           {submenu
             ? `POS - ${submenu.code} ${submenu.label.toUpperCase()}`
             : "POS - FORMULARIO INICIAL DE OPCIONES"}
@@ -307,12 +457,12 @@ export function MainMenuPage({ onOptionConfirmed, user, initialLocation }: MainM
               const isSelected = index === selectedIndex;
               return (
                 <tr key={option.code}>
-                  <td style={{ padding: "2px 12px 2px 0", width: 40 }}>
+                  <td style={{ padding: `${rowPadding}px 12px ${rowPadding}px 0`, width: 40, whiteSpace: "nowrap" }}>
                     {isSelected ? "»" : " "} {option.code}
                   </td>
                   <td
                     style={{
-                      padding: "2px 0",
+                      padding: `${rowPadding}px 0`,
                       background: isSelected ? "var(--pos-selection-bg)" : "transparent",
                       color: isSelected ? "var(--pos-fg-highlight)" : "var(--pos-fg)",
                     }}
@@ -325,7 +475,7 @@ export function MainMenuPage({ onOptionConfirmed, user, initialLocation }: MainM
           </tbody>
         </table>
 
-        <div style={{ marginTop: 24 }}>
+        <div style={{ marginTop: compact ? 8 : 24 }}>
           <div>
             Opción: <span style={{ color: "var(--pos-fg-highlight)" }}>{typedCode || selectedOption.code}</span>
             <span style={{ opacity: 0.6 }}>_</span>

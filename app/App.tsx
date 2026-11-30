@@ -14,8 +14,9 @@ import { ComunaMaintenancePage } from "../modules/comuna/ui/react/ComunaMaintena
 import { ProvinciaMaintenancePage } from "../modules/provincia/ui/react/ProvinciaMaintenancePage";
 import { LocalidadMaintenancePage } from "../modules/localidad/ui/react/LocalidadMaintenancePage";
 import { ProveedorMaintenancePage } from "../modules/proveedor/ui/react/ProveedorMaintenancePage";
+import { TablaMaestraMaintenancePage } from "../modules/tabla-maestra/ui/react/TablaMaestraMaintenancePage";
 
-type Screen = "menu" | "users" | "employees" | "informes" | "suppliers" | "continentes" | "paises" | "regiones" | "ciudades" | "comunas" | "provincias" | "localidades";
+type Screen = "menu" | "users" | "employees" | "informes" | "suppliers" | "continentes" | "paises" | "regiones" | "ciudades" | "comunas" | "provincias" | "localidades" | "tabla";
 
 // Composition root del shell POS. El formulario inicial sólo entrega la
 // opción confirmada (regla 1A.2); este componente decide qué pantalla
@@ -31,6 +32,8 @@ type Screen = "menu" | "users" | "employees" | "informes" | "suppliers" | "conti
 export function App() {
   const [session, setSession] = React.useState<AuthSession | null>(null);
   const [screen, setScreen] = React.useState<Screen>("menu");
+  // Tabla abierta en el mantenedor genérico (screen === "tabla").
+  const [tabla, setTabla] = React.useState("");
   // Dónde estaba el menú al abrir una pantalla: Esc vuelve ahí y no a la raíz.
   const [menuLocation, setMenuLocation] = React.useState<MainMenuLocation | undefined>(undefined);
 
@@ -82,6 +85,10 @@ export function App() {
     return <CiudadMaintenancePage onBack={() => setScreen("menu")} />;
   }
 
+  if (screen === "tabla") {
+    return <TablaMaestraMaintenancePage key={tabla} tipo={tabla} onBack={() => setScreen("menu")} />;
+  }
+
   return (
     <MainMenuPage
       user={session.username}
@@ -94,6 +101,9 @@ export function App() {
           setScreen("employees");
         } else if (option.action === "suppliers") {
           setScreen("suppliers");
+        } else if (option.tabla) {
+          setTabla(option.tabla);
+          setScreen("tabla");
         } else if (option.action === "dir-continente") {
           setScreen("continentes");
         } else if (option.action === "dir-pais") {

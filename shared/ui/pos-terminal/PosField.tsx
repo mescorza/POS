@@ -8,12 +8,14 @@ export interface PosFieldProps {
   readOnly?: boolean;
   autoFocus?: boolean;
   type?: string;
+  /** Ancho de la etiqueta en px, para pantallas con etiquetas largas. */
+  labelWidth?: number;
 }
 
-export function PosField({ label, value, onChange, readOnly, autoFocus, type = "text" }: PosFieldProps) {
+export function PosField({ label, value, onChange, readOnly, autoFocus, type = "text", labelWidth = 140 }: PosFieldProps) {
   return (
     <label style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 6 }}>
-      <span style={{ width: 140, flexShrink: 0 }}>{label}</span>
+      <span style={{ width: labelWidth, flexShrink: 0 }}>{label}</span>
       <input
         type={type}
         value={value}

@@ -41,6 +41,7 @@ export default defineConfig({
       "/comunas": "http://localhost:3000",
       "/provincias": "http://localhost:3000",
       "/localidades": "http://localhost:3000",
+      "/tablas": "http://localhost:3000",
     },
   },
 });

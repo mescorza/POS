@@ -106,6 +106,9 @@ export function PosLookupPopup({
     event.stopPropagation();
 
     switch (event.key) {
+      case "F5":
+        event.preventDefault(); // no debe recargar el navegador
+        return;
       case "Escape":
         event.preventDefault();
         onClose();
