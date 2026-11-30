@@ -39,6 +39,7 @@ export default defineConfig({
       "/regiones": "http://localhost:3000",
       "/ciudades": "http://localhost:3000",
       "/comunas": "http://localhost:3000",
+      "/provincias": "http://localhost:3000",
     },
   },
 });

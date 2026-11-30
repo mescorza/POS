@@ -11,9 +11,10 @@ import { PaisMaintenancePage } from "../modules/pais/ui/react/PaisMaintenancePag
 import { RegionMaintenancePage } from "../modules/region/ui/react/RegionMaintenancePage";
 import { CiudadMaintenancePage } from "../modules/ciudad/ui/react/CiudadMaintenancePage";
 import { ComunaMaintenancePage } from "../modules/comuna/ui/react/ComunaMaintenancePage";
+import { ProvinciaMaintenancePage } from "../modules/provincia/ui/react/ProvinciaMaintenancePage";
 import { ProveedorMaintenancePage } from "../modules/proveedor/ui/react/ProveedorMaintenancePage";
 
-type Screen = "menu" | "users" | "employees" | "informes" | "suppliers" | "continentes" | "paises" | "regiones" | "ciudades" | "comunas";
+type Screen = "menu" | "users" | "employees" | "informes" | "suppliers" | "continentes" | "paises" | "regiones" | "ciudades" | "comunas" | "provincias";
 
 // Composition root del shell POS. El formulario inicial sólo entrega la
 // opción confirmada (regla 1A.2); este componente decide qué pantalla
@@ -64,6 +65,10 @@ export function App() {
     return <RegionMaintenancePage onBack={() => setScreen("menu")} />;
   }
 
+  if (screen === "provincias") {
+    return <ProvinciaMaintenancePage onBack={() => setScreen("menu")} />;
+  }
+
   if (screen === "comunas") {
     return <ComunaMaintenancePage onBack={() => setScreen("menu")} />;
   }
@@ -94,6 +99,8 @@ export function App() {
           setScreen("ciudades");
         } else if (option.action === "dir-comuna") {
           setScreen("comunas");
+        } else if (option.action === "dir-provincia") {
+          setScreen("provincias");
         } else if (option.action === "signout") {
           setSession(null);
           setMenuLocation(undefined);

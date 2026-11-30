@@ -96,7 +96,7 @@ const MAIN_MENU_OPTIONS: MainMenuOption[] = [
             action: "dir-provincia",
             label: "Mantenedor de Provincias",
             boundedContext: "Direcciones",
-            entryUseCase: "Pendiente",
+            entryUseCase: "ProvinciaSearch / Create / Edit",
           },
           {
             code: "07",
