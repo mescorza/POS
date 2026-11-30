@@ -20,7 +20,22 @@ export interface ComunaSearchResult {
   pageSize: number;
 }
 
+export interface ComunaCreateInput {
+  /** Código que digita el usuario. */
+  id: number;
+  nombre: string;
+  ciudadId: number;
+  saad: string;
+  /** Vacío = el servidor usa el nombre. */
+  saadDescripcion: string;
+}
+
 export class ComunaHttpGateway {
+  /** Devuelve el registro creado. */
+  create(input: ComunaCreateInput): Promise<ComunaListItem> {
+    return httpJson("POST", "/comunas", input);
+  }
+
   search(q: string, page: number, size: number): Promise<ComunaSearchResult> {
     const params = new URLSearchParams({ q, page: String(page), size: String(size) });
     return httpJson("GET", `/comunas?${params.toString()}`);
