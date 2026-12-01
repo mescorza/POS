@@ -5,7 +5,7 @@
 | **Spec** | `mantenedores_items` (deriva de `ESP_BAS_001_v002.docx`, pantallas legacy SAADnnn) |
 | **Menú** | `01 Maestros Centrales` → `02 Mantenedor de Items/Productos` |
 | **Esquema** | `pos` (único) |
-| **Estado** | v0.6 — etapas 1 a 4 construidas (17 mantenedores: consulta, alta, edición y eliminación). Pendiente: Imprimir |
+| **Estado** | v0.7 — etapas 1 a 4 construidas (17 mantenedores: consulta, alta, edición y eliminación). Pendiente: Imprimir |
 
 ---
 
@@ -14,7 +14,7 @@
 1. **No se modifica ninguna tabla.** La aplicación se adapta a las tablas tal como están. Si una pantalla legacy o el documento no calzan con la tabla, manda la tabla.
 2. **Monedas usa `pos.moneda`**, como indica el documento. Sus registros se ingresan desde su mantenedor.
 3. **Imprimir queda visible** en las pantallas; su funcionalidad se implementa después.
-4. **La opción `03 Marcas` es Índice de Marca** (`pos.indice_marca`).
+4. **Marcas es `pos.marca`** (opción `03`; reemplaza la decisión anterior de usar `pos.indice_marca`, que queda sin mantenedor).
 
 ## 1. Alcance
 
@@ -29,7 +29,7 @@ Las opciones `02`–`18` están construidas; las `10`–`18` se agregaron al men
 | Opción | Pantalla | Legacy | Tabla | Filas hoy |
 |---|---|---|---|---|
 | 02 | Tipos de Ítems | SAAD901 | `pos.tipoitems` | 11 |
-| 03 | Marcas (Índice de Marca) | SAAD299 | `pos.indice_marca` | 0 |
+| 03 | Marcas | SAAD299 | `pos.marca` | 9 |
 | 04 | Códigos Marca-Producto | SAAD265 | `pos.marca_producto` | 0 |
 | 05 | Grupos de Ítems | SAAD060 | `pos.grupo` (padre nulo) | 0 |
 | 06 | Sub-Grupos de Ítems | SAAD060 | `pos.grupo` (con padre) | 0 |
@@ -53,7 +53,7 @@ Las 15 tablas ya existen en la base (verificado el 2026-11-30, solo lectura).
 | Tabla | Clave (código) | Largo máx. | Otros campos en pantalla |
 |---|---|---|---|
 | `tipoitems` | `tipoitems_id` | 1 | Nombre → `descripcion` (100) |
-| `indice_marca` | `indicem_id` | 2 | Descripción → `descripcion` (100) |
+| `marca` | `marca_id` | 2 | Descripción → `descripcion` (100) |
 | `marca_producto` | `marcap_id` ("1er carácter del producto") | 2 | Nombre de la marca → `nombre` (100) |
 | `grupo` | `grupo_id` | 3 | Descripción → `descripcion` (100); `grupo_padre_id` (3), no visible |
 | `familia` | `familia_id` | 3 | Descripción → `descripcion` (100); `familia_padre_id` (3), no visible |
@@ -111,7 +111,7 @@ Las 15 tablas ya existen en la base (verificado el 2026-11-30, solo lectura).
 ## 5. Pantallas
 
 ### 5.1 Simples (código + descripción)
-Aplica a `tipoitems`, `indice_marca`, `marca_producto`, `aplicacion`, `medio_transporte`, `tipo_precio`, `ubicacion_embarque`, `unidad_medida`, `origen`, `clasificacion_proveedor`, `categoria_proveedor`.
+Aplica a `tipoitems`, `marca`, `marca_producto`, `aplicacion`, `medio_transporte`, `tipo_precio`, `ubicacion_embarque`, `unidad_medida`, `origen`, `clasificacion_proveedor`, `categoria_proveedor`.
 
 Lista (Código · Descripción) y formulario de dos campos, con las etiquetas de cada pantalla legacy.
 
@@ -133,7 +133,8 @@ Lista (Código · Descripción) y formulario de dos campos, con las etiquetas de
 | Sub-familia y sub-grupo | SAAD925 muestra Familia `001` con Sub-Familia `001` | Ese par no se puede crear; la sub-familia debe llevar otro código (§5.3) |
 | Unidad de medida | Pantalla muestra `GL` | Código de 1 carácter |
 | Moneda | Pantalla muestra `00` | Código de 1 carácter |
-| Índice de marca | Pantalla muestra 3 posiciones | Código de hasta 2 caracteres |
+| Marca | Pantalla muestra 3 posiciones | Código de hasta 2 caracteres |
+| Marca | El documento pide `pos.indice_marca` | Se usa `pos.marca` (§0 #4) |
 | Marca-Producto | "1er carácter del producto" | La columna admite hasta 2 caracteres |
 | Categoría de proveedor | El documento dice 3 | Código de hasta 2 caracteres |
 

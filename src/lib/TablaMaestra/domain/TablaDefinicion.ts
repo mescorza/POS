@@ -94,7 +94,7 @@ function dosNiveles(
 
 const DEFINICIONES: TablaDefinicion[] = [
   tabla("tipoitems", "MANTENCIÓN DE TIPOS DE ÍTEMS", "tipoitems_id", "Código", 1, [texto("descripcion", "Nombre")]),
-  tabla("indice_marca", "MANTENCIÓN ÍNDICE DE MARCA", "indicem_id", "Índice de Marca", 2),
+  tabla("marca", "MANTENCIÓN DE MARCAS", "marca_id", "Código de Marca", 2),
   tabla("marca_producto", "MANTENCIÓN CÓDIGOS MARCA-PRODUCTO", "marcap_id", "1er Carácter del Producto", 2, [
     texto("nombre", "Nombre de la Marca"),
   ]),
