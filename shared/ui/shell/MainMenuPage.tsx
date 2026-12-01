@@ -21,6 +21,8 @@ export interface MainMenuOption {
   label: string;
   boundedContext: string;
   entryUseCase: string;
+  /** Tabla que abre el mantenedor genérico (/tablas/:tipo). */
+  tabla?: string;
   /** Si existe, la opción abre un submenú con estas opciones. */
   children?: MainMenuOption[];
 }
@@ -31,7 +33,7 @@ const MAIN_MENU_OPTIONS: MainMenuOption[] = [
     action: "admin",
     label: "Administración del Sistema",
     boundedContext: "Administración",
-    entryUseCase: "Submenú: usuarios y empleados",
+    entryUseCase: "Submenú: usuarios, empleados y direcciones",
     children: [
       {
         code: "01",
@@ -49,6 +51,64 @@ const MAIN_MENU_OPTIONS: MainMenuOption[] = [
         entryUseCase:
           "EmployeGetAll / EmployeGetOneById / EmployeCreate / EmployeEdit / EmployeDelete",
       },
+      {
+        code: "03",
+        action: "addresses",
+        label: "Administra Direcciones",
+        boundedContext: "Direcciones",
+        entryUseCase: "Submenú: continente, país, región, ciudad, comuna, provincia y localidad",
+        children: [
+          {
+            code: "01",
+            action: "dir-continente",
+            label: "Mantenedor de Continentes",
+            boundedContext: "Direcciones",
+            entryUseCase: "ContinenteSearch (solo consulta)",
+          },
+          {
+            code: "02",
+            action: "dir-pais",
+            label: "Mantenedor de Países",
+            boundedContext: "Direcciones",
+            entryUseCase: "PaisSearch (solo consulta)",
+          },
+          {
+            code: "03",
+            action: "dir-region",
+            label: "Mantenedor de Regiones",
+            boundedContext: "Direcciones",
+            entryUseCase: "RegionSearch (solo consulta)",
+          },
+          {
+            code: "04",
+            action: "dir-ciudad",
+            label: "Mantenedor de Ciudades",
+            boundedContext: "Direcciones",
+            entryUseCase: "CiudadSearch (solo consulta)",
+          },
+          {
+            code: "05",
+            action: "dir-comuna",
+            label: "Mantenedor de Comunas",
+            boundedContext: "Direcciones",
+            entryUseCase: "ComunaSearch (solo consulta)",
+          },
+          {
+            code: "06",
+            action: "dir-provincia",
+            label: "Mantenedor de Provincias",
+            boundedContext: "Direcciones",
+            entryUseCase: "ProvinciaSearch / Create / Edit",
+          },
+          {
+            code: "07",
+            action: "dir-localidad",
+            label: "Mantenedor de Localidades",
+            boundedContext: "Direcciones",
+            entryUseCase: "LocalidadSearch / Create / Edit",
+          },
+        ],
+      },
     ],
   },
   {
@@ -62,15 +122,160 @@ const MAIN_MENU_OPTIONS: MainMenuOption[] = [
         code: "01",
         action: "suppliers",
         label: "Mantenedor de Proveedores",
-        boundedContext: "Supplier",
-        entryUseCase: "Pendiente",
+        boundedContext: "Proveedor",
+        entryUseCase: "ProveedorSearch / ProveedorGetOneById (solo consulta)",
       },
       {
         code: "02",
         action: "items",
         label: "Mantenedor de Items/Productos",
         boundedContext: "Item / Producto",
-        entryUseCase: "Pendiente",
+        entryUseCase: "Submenú: items y tablas de tipos y clasificaciones",
+        children: [
+          {
+            code: "01",
+            action: "item-producto",
+            label: "Mantención de Items/Productos",
+            boundedContext: "Item / Producto",
+            entryUseCase: "ItemSearch / Create / Edit",
+          },
+          {
+            code: "02",
+            action: "item-tipo",
+            label: "Mantención de Tipos de Items",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "tipoitems",
+          },
+          {
+            code: "03",
+            action: "item-marca",
+            label: "Mantención de Marcas",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "marca",
+          },
+          {
+            code: "04",
+            action: "item-marca-producto",
+            label: "Mantención Marca-Producto",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "marca_producto",
+          },
+          {
+            code: "05",
+            action: "item-grupo",
+            label: "Mantención de Grupos de Items",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "grupo",
+          },
+          {
+            code: "06",
+            action: "item-subgrupo",
+            label: "Mantención de Sub-Grupos de Items",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "subgrupo",
+          },
+          {
+            code: "07",
+            action: "item-familia",
+            label: "Mantención de Familias de Items",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "familia",
+          },
+          {
+            code: "08",
+            action: "item-subfamilia",
+            label: "Mantención de Sub-Familias de Items",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "subfamilia",
+          },
+          {
+            code: "09",
+            action: "item-codigo-aplicacion",
+            label: "Mantención de Códigos de Aplicación",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "aplicacion",
+          },
+          {
+            code: "10",
+            action: "item-nivel-rotacion",
+            label: "Mantención de Niveles de Rotación",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "nivel_rotacion",
+          },
+          {
+            code: "11",
+            action: "item-medio-transporte",
+            label: "Mantención de Medios de Transporte",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "medio_transporte",
+          },
+          {
+            code: "12",
+            action: "item-tipo-precio",
+            label: "Mantención de Tipos de Precio",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "tipo_precio",
+          },
+          {
+            code: "13",
+            action: "item-moneda",
+            label: "Mantención de Monedas",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "moneda",
+          },
+          {
+            code: "14",
+            action: "item-ubicacion-embarque",
+            label: "Mantención de Ubicaciones de Embarque",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "ubicacion_embarque",
+          },
+          {
+            code: "15",
+            action: "item-unidad-medida",
+            label: "Mantención de Unidades de Medida",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "unidad_medida",
+          },
+          {
+            code: "16",
+            action: "item-origen",
+            label: "Mantención de Orígenes",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "origen",
+          },
+          {
+            code: "17",
+            action: "item-clasificacion-proveedor",
+            label: "Mantención de Clasificación de Proveedores",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "clasificacion_proveedor",
+          },
+          {
+            code: "18",
+            action: "item-categoria-proveedor",
+            label: "Mantención de Categorías de Proveedores",
+            boundedContext: "Item / Producto",
+            entryUseCase: "TablaMaestraSearch / Create / Edit",
+            tabla: "categoria_proveedor",
+          },
+        ],
       },
       {
         code: "03",
@@ -117,21 +322,50 @@ export interface MainMenuPageProps {
    * de sesión (regla 1A.2); no navega directamente. Quien lo monte decide
    * qué hacer con la opción confirmada (por ahora puede quedar sin usar).
    */
-  onOptionConfirmed?: (option: MainMenuOption) => void;
+  onOptionConfirmed?: (option: MainMenuOption, location: MainMenuLocation) => void;
   /** Username de la sesión activa (AuthSignIn); se muestra en el encabezado. */
   user?: string;
+  /**
+   * Ubicación a restaurar al montar el menú (códigos de los submenús abiertos y
+   * de la opción seleccionada), para volver al mismo lugar desde una pantalla.
+   */
+  initialLocation?: MainMenuLocation;
 }
 
-export function MainMenuPage({ onOptionConfirmed, user }: MainMenuPageProps) {
-  const [selectedIndex, setSelectedIndex] = React.useState(0);
+/** Dónde estaba el usuario en el menú: submenús abiertos (por código) y opción elegida. */
+export interface MainMenuLocation {
+  path: string[];
+  selected: string;
+}
+
+function resolveLocation(loc?: MainMenuLocation): { path: MainMenuOption[]; index: number } {
+  const path: MainMenuOption[] = [];
+  let options = MAIN_MENU_OPTIONS;
+  for (const code of loc?.path ?? []) {
+    const o = options.find((x) => x.code === code);
+    if (!o?.children) break;
+    path.push(o);
+    options = o.children;
+  }
+  return { path, index: Math.max(options.findIndex((x) => x.code === loc?.selected), 0) };
+}
+
+export function MainMenuPage({ onOptionConfirmed, user, initialLocation }: MainMenuPageProps) {
+  const initial = React.useMemo(() => resolveLocation(initialLocation), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [selectedIndex, setSelectedIndex] = React.useState(initial.index);
   const [typedCode, setTypedCode] = React.useState("");
   const [statusMessage, setStatusMessage] = React.useState<string | null>(
     null
   );
 
-  const [submenu, setSubmenu] = React.useState<MainMenuOption | null>(null);
+  // Pila de submenús abiertos (admite submenús dentro de submenús).
+  const [path, setPath] = React.useState<MainMenuOption[]>(initial.path);
+  const submenu = path.length ? path[path.length - 1] : null;
   const options = submenu?.children ?? MAIN_MENU_OPTIONS;
   const selectedOption = options[selectedIndex];
+  // Un submenú largo se compacta para que la ventana quepa sin desplazarse.
+  const compact = options.length > 12;
+  const rowPadding = compact ? 0 : 2;
   const bodyRef = usePosFocus<HTMLDivElement>("menu");
 
   const selectByCode = (code: string) => {
@@ -143,7 +377,7 @@ export function MainMenuPage({ onOptionConfirmed, user }: MainMenuPageProps) {
 
   const confirmSelection = () => {
     if (selectedOption.children) {
-      setSubmenu(selectedOption);
+      setPath([...path, selectedOption]);
       setSelectedIndex(0);
       setTypedCode("");
       setStatusMessage(null);
@@ -152,7 +386,7 @@ export function MainMenuPage({ onOptionConfirmed, user }: MainMenuPageProps) {
     setStatusMessage(
       `Abriendo opción ${selectedOption.code} - ${selectedOption.label}  (destino aún no implementado)`
     );
-    onOptionConfirmed?.(selectedOption);
+    onOptionConfirmed?.(selectedOption, { path: path.map((p) => p.code), selected: selectedOption.code });
   };
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
@@ -183,8 +417,10 @@ export function MainMenuPage({ onOptionConfirmed, user }: MainMenuPageProps) {
       setTypedCode("");
       setStatusMessage(null);
       if (submenu) {
-        setSelectedIndex(MAIN_MENU_OPTIONS.indexOf(submenu));
-        setSubmenu(null);
+        // Vuelve un nivel, dejando seleccionada la opción de la que se salió.
+        const parentOptions = path.length > 1 ? path[path.length - 2].children! : MAIN_MENU_OPTIONS;
+        setSelectedIndex(parentOptions.indexOf(submenu));
+        setPath(path.slice(0, -1));
       }
       return;
     }
@@ -209,7 +445,7 @@ export function MainMenuPage({ onOptionConfirmed, user }: MainMenuPageProps) {
         onKeyDown={handleKeyDown}
         ref={bodyRef}
       >
-        <p style={{ margin: "0 0 16px" }}>
+        <p style={{ margin: compact ? "0 0 8px" : "0 0 16px" }}>
           {submenu
             ? `POS - ${submenu.code} ${submenu.label.toUpperCase()}`
             : "POS - FORMULARIO INICIAL DE OPCIONES"}
@@ -221,12 +457,12 @@ export function MainMenuPage({ onOptionConfirmed, user }: MainMenuPageProps) {
               const isSelected = index === selectedIndex;
               return (
                 <tr key={option.code}>
-                  <td style={{ padding: "2px 12px 2px 0", width: 40 }}>
+                  <td style={{ padding: `${rowPadding}px 12px ${rowPadding}px 0`, width: 40, whiteSpace: "nowrap" }}>
                     {isSelected ? "»" : " "} {option.code}
                   </td>
                   <td
                     style={{
-                      padding: "2px 0",
+                      padding: `${rowPadding}px 0`,
                       background: isSelected ? "var(--pos-selection-bg)" : "transparent",
                       color: isSelected ? "var(--pos-fg-highlight)" : "var(--pos-fg)",
                     }}
@@ -239,7 +475,7 @@ export function MainMenuPage({ onOptionConfirmed, user }: MainMenuPageProps) {
           </tbody>
         </table>
 
-        <div style={{ marginTop: 24 }}>
+        <div style={{ marginTop: compact ? 8 : 24 }}>
           <div>
             Opción: <span style={{ color: "var(--pos-fg-highlight)" }}>{typedCode || selectedOption.code}</span>
             <span style={{ opacity: 0.6 }}>_</span>
