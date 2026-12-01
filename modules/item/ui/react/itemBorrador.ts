@@ -141,6 +141,7 @@ export const itemNuevo = (): ItemDetalle => ({
   diasReposicion: null,
   lealtadComercial: SIN_ELEGIR,
   gravadoIva: SIN_ELEGIR,
+  lineasDescExtendida: 0,
 });
 
 /** Asigna lo elegido; cambiar de familia deja en blanco la sub-familia. */

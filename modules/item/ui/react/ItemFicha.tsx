@@ -255,7 +255,7 @@ export function FichaComercial({ item }: { item: ItemDetalle }) {
         izquierda={
           <>
             <Etiqueta ancho={IZQ}>Desc. Extend.</Etiqueta>
-            <Caja nombre="Desc. Extendida" ancho={3} />
+            <Caja nombre="Desc. Extendida" valor={item.lineasDescExtendida > 0 ? "Sí" : ""} ancho={3} />
           </>
         }
         derecha={

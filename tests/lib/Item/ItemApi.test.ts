@@ -130,6 +130,7 @@ describe("API /items", () => {
       diasReposicion: 15,
       lealtadComercial: { codigo: "N", descripcion: "No" },
       gravadoIva: { codigo: "S", descripcion: "Sí" },
+      lineasDescExtendida: 0,
     });
   });
 

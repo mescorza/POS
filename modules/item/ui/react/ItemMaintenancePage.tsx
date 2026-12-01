@@ -5,6 +5,7 @@ import { PosField } from "../../../../shared/ui/pos-terminal/PosField";
 import { PosErrorPopup } from "../../../../shared/ui/pos-terminal/PosErrorPopup";
 import { PosLookupPopup, LookupRow } from "../../../../shared/ui/pos-terminal/PosLookupPopup";
 import { ItemDetalle, ItemHttpGateway, ItemSearchResult } from "../../infrastructure/ItemHttpGateway";
+import { ItemDescExtendida, Resultado } from "./ItemDescExtendida";
 import { Edicion, EdicionContext, FichaComercial, FichaFisica } from "./ItemFicha";
 import {
   Borrador,
@@ -25,7 +26,7 @@ import { MAESTROS, buscarEnMaestro } from "./itemMaestros";
  *
  * Lista paginada en servidor + búsqueda F2 por Código Ítem, Código Empresa o
  * Descripción. Enter abre la ficha; AvPág/RePág alterna sus dos pantallas.
- * F6 crea un ítem, F4 modifica y F5 (o F1) graba. Al editar: Enter avanza; en un
+ * F6 crea un ítem, F7 abre su descripción extendida, F4 modifica y F5 (o F1) graba. Al editar: Enter avanza; en un
  * campo de maestro Enter/F2 abre la lista; los de valores fijos se cambian con
  * una tecla.
  * F3 (Eliminar) queda visible y pendiente.
@@ -79,6 +80,7 @@ export function ItemMaintenancePage({ onBack, usuario }: ItemMaintenancePageProp
   // Alta y modificación: `borrador` null = se está consultando.
   const [borrador, setBorrador] = React.useState<Borrador | null>(null);
   const [creating, setCreating] = React.useState(false);
+  const [descExt, setDescExt] = React.useState(false);
   const [confirmingDiscard, setConfirmingDiscard] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
   const [saveError, setSaveError] = React.useState<string | null>(null);
@@ -111,7 +113,7 @@ export function ItemMaintenancePage({ onBack, usuario }: ItemMaintenancePageProp
     if (searching) bodyRef.current?.querySelector("input")?.focus();
     else if (editing) (editables(bodyRef.current)[0] ?? bodyRef.current)?.focus();
     else bodyRef.current?.focus();
-  }, [searching, inDetail, pantalla, editing]);
+  }, [searching, inDetail, pantalla, editing, descExt]);
 
   // Debounce de la búsqueda: cada pausa de tipeo vuelve a la página 1.
   React.useEffect(() => {
@@ -196,6 +198,14 @@ export function ItemMaintenancePage({ onBack, usuario }: ItemMaintenancePageProp
     } else if (event.key.startsWith("F")) {
       event.preventDefault();
     }
+  };
+
+  /** Al volver de la descripción extendida se recarga la ficha: el indicador puede haber cambiado. */
+  const closeDescExt = (resultado: Resultado) => {
+    setDescExt(false);
+    if (!resultado || openId === null) return;
+    setNote(resultado === "grabada" ? "Descripción extendida grabada." : "Descripción extendida eliminada.");
+    gateway.getById(openId).then(setDetail, () => undefined);
   };
 
   const startEdit = () => {
@@ -352,6 +362,7 @@ export function ItemMaintenancePage({ onBack, usuario }: ItemMaintenancePageProp
       case "F3":
       case "F4":
       case "F6":
+      case "F7":
         event.preventDefault();
         return;
     }
@@ -366,6 +377,13 @@ export function ItemMaintenancePage({ onBack, usuario }: ItemMaintenancePageProp
       case "F6":
         event.preventDefault();
         startCreate();
+        return;
+      case "F7":
+        event.preventDefault();
+        if (detail) {
+          setNote(null);
+          setDescExt(true);
+        }
         return;
       case "Escape":
         event.preventDefault();
@@ -462,6 +480,8 @@ export function ItemMaintenancePage({ onBack, usuario }: ItemMaintenancePageProp
     else if (inDetail) handleDetailKeyDown(event);
     else handleListKeyDown(event);
   };
+
+  if (descExt && detail) return <ItemDescExtendida item={detail} usuario={usuario} onClose={closeDescExt} />;
 
   return (
     <PosTerminalShell>
@@ -579,6 +599,7 @@ export function ItemMaintenancePage({ onBack, usuario }: ItemMaintenancePageProp
                   { key: "F3", label: "Eliminar (pendiente)" },
                   { key: "F4", label: "Modificar" },
                   { key: "F6", label: "Nuevo" },
+                  { key: "F7", label: "Desc. Extendida" },
                   { key: "F9", label: "Volver" },
                   { key: "Esc", label: "Lista" },
                 ]

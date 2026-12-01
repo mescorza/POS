@@ -21,7 +21,7 @@ Las tablas se usan tal como están; no se modifican.
 | 1 | Consulta: lista, búsqueda y ficha (SAAD011 y SAAD065) | ✅ |
 | 2 | Modificación | ✅ |
 | 3 | Alta | ✅ |
-| 4 | Descripción extendida (SAAD238, `pos.item_desc_larga`, hasta 20 líneas, paramétrico) | Pendiente |
+| 4 | Descripción extendida (SAAD238, `pos.item_desc_larga`, hasta 20 líneas, paramétrico) | ✅ |
 
 ## 3. Consulta (etapa 1)
 
@@ -112,6 +112,29 @@ Se graban como en los ítems sin movimientos ya existentes:
 Las demás opcionales que no están en pantalla (entre ellas `subgrupo`, `marca` y `modelo`) quedan
 sin valor (`NULL`).
 
+## 3 quater. Descripción extendida (etapa 4)
+
+- `F7` abre la descripción extendida del ítem que se está consultando (la especificación usa `F12`,
+  que en el navegador abre las herramientas de desarrollo). El recuadro **Desc. Extend.** de la
+  ficha muestra `Sí` cuando el ítem tiene texto.
+- La ventana muestra el Código Empresa y la Desc. Corta (sólo lectura) y hasta 16 líneas a la vez,
+  de 76 caracteres; con más líneas, la ventana acompaña a la línea actual.
+- `↑↓` cambian de línea; `Enter` pasa a la siguiente y, en la última, agrega una. `F4` inserta una
+  línea sobre la actual, `F3` borra la actual (pide confirmar) y `F2` borra toda la descripción
+  (pide confirmar y graba de inmediato). `F5` (o `F1`) graba; `Esc`/`F9` cancela y, si hay cambios,
+  pide confirmar.
+- Se graba reemplazando todas las líneas, numeradas desde 1. No se guardan espacios al final de
+  una línea ni líneas vacías al final; las vacías intermedias sí. Se anota `usuarioultmmodificacion`
+  y `fechaultmmodificacion` del ítem.
+- **Máximo de líneas: 20**, parametrizable con la variable de entorno `ITEM_DESC_EXT_MAX_LINEAS`
+  (el servidor la lee en cada consulta). La columna admite 100 caracteres por línea; la pantalla
+  usa 76, como la legacy.
+- API: `GET /items/:id/descripcion-extendida` → `{ lineas, maxLineas }` y
+  `PUT /items/:id/descripcion-extendida` con `{ lineas, usuario }` (400 si una línea tiene saltos de
+  línea o más de 100 caracteres, o si hay más líneas que el máximo; 404 si el ítem no existe).
+  La ficha (`GET /items/:id`) incluye `lineasDescExtendida`.
+- No se implementa el bloqueo "Registro en Uso".
+
 ## 4. Campos
 
 ### Pantalla 1 (SAAD011)
@@ -121,6 +144,7 @@ sin valor (`NULL`).
 | Código Ítem | `coditem1` – `coditem2` | `coditem2` se muestra con 3 dígitos |
 | Fecha Incorporación | `fechacreacion` | 01/01/1900 se muestra vacía |
 | Desc. Corta | `descripcion` | |
+| Desc. Extend. | `pos.item_desc_larga` | Indicador `Sí` si tiene líneas; el texto se mantiene con `F7` |
 | Estado | `codestado` | V Vigente, O Obsoleto, E Eliminado, I Inactivo; otro valor, el código |
 | Item WEB | `indweb` | S/N |
 | Código Empresa | `codempresa` | |
@@ -139,7 +163,7 @@ sin valor (`NULL`).
 | Fecha de Costo | `fechacosto` | |
 | Costo Promedio | `preciocosto` | |
 
-Libres: Desc. Extend. (hasta la etapa 4), Desc. Web, Otros OEM, Cod. U.P.C., Otr. Proveeds.,
+Libres: Desc. Web, Otros OEM, Cod. U.P.C., Otr. Proveeds.,
 Cod. Clntes, Modelos (`pos.modelo` no existe), Oferta, Índice Marca, Rot. Comercial, Stock Máximo
 de Picking, Calidad y x Suc.
 

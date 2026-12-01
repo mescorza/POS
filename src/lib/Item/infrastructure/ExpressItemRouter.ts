@@ -12,6 +12,8 @@ export function crearItemRouter(repository: ItemRepository | null): Router {
   const router = Router();
   router.get("/items", controller.search.bind(controller));
   router.get("/items/:id", controller.getOneById.bind(controller));
+  router.get("/items/:id/descripcion-extendida", controller.getDescExtendida.bind(controller));
+  router.put("/items/:id/descripcion-extendida", json(), controller.putDescExtendida.bind(controller));
   router.post("/items", json(), controller.create.bind(controller));
   router.patch("/items/:id", json(), controller.edit.bind(controller));
   return router;

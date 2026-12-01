@@ -58,6 +58,13 @@ export interface ItemDetalle {
   diasReposicion: number | null;
   lealtadComercial: CodigoDesc;
   gravadoIva: CodigoDesc;
+  /** Líneas de descripción extendida; 0 = no tiene. */
+  lineasDescExtendida: number;
+}
+
+export interface DescExtendida {
+  lineas: string[];
+  maxLineas: number;
 }
 
 /** Campo modificado → texto escrito; el backend lo valida y convierte. */
@@ -71,6 +78,15 @@ export class ItemHttpGateway {
 
   getById(id: number): Promise<ItemDetalle> {
     return httpJson<ItemDetalle>("GET", `/items/${id}`);
+  }
+
+  getDescExtendida(id: number): Promise<DescExtendida> {
+    return httpJson<DescExtendida>("GET", `/items/${id}/descripcion-extendida`);
+  }
+
+  /** Deja exactamente esas líneas; una lista vacía borra la descripción. */
+  saveDescExtendida(id: number, lineas: string[], usuario: string): Promise<DescExtendida> {
+    return httpJson<DescExtendida>("PUT", `/items/${id}/descripcion-extendida`, { lineas, usuario });
   }
 
   /** Alta con el Código Ítem y los datos digitados; devuelve el ítem creado. */

@@ -147,7 +147,8 @@ export class PostgresItemRepository implements ItemRepository {
                i.indprocedencia, i.stockminimo, i.stockmaximo, i.preciocosto,
                ${fecha("i.fechacreacion")} AS fecha_incorporacion,
                ${fecha("i.fechacosto")} AS fecha_costo,
-               i.indexistencia, i.indseriado, i.tiemporeposicion, i.lealtadcomercial, i.afectoiva
+               i.indexistencia, i.indseriado, i.tiemporeposicion, i.lealtadcomercial, i.afectoiva,
+               (SELECT count(*) FROM pos.item_desc_larga d WHERE d.item_id = i.item_id) AS lineas_desc
         FROM pos.item i
         LEFT JOIN pos.proveedor p ON p.proveedor_id = i.proveedor_id
         WHERE i.item_id = $1`,
@@ -192,7 +193,39 @@ export class PostgresItemRepository implements ItemRepository {
       diasReposicion: n(r.tiemporeposicion),
       lealtadComercial: conSignificado(s(r.lealtadcomercial), SI_NO),
       gravadoIva: conSignificado(s(r.afectoiva), SI_NO),
+      lineasDescExtendida: Number(r.lineas_desc),
     };
+  }
+
+  async lineasDescExtendida(id: number): Promise<string[] | null> {
+    const r = await this.client.query({
+      text: `SELECT d.descripcion FROM pos.item i
+             LEFT JOIN pos.item_desc_larga d ON d.item_id = i.item_id
+             WHERE i.item_id = $1 ORDER BY d.nro_linea`,
+      values: [id],
+    });
+    if (!r.rows.length) return null;
+    return r.rows.filter((f) => f.descripcion !== null).map((f) => s(f.descripcion));
+  }
+
+  async guardarDescExtendida(id: number, lineas: string[], usuario: string): Promise<boolean> {
+    const existe = await this.client.query({
+      text: `UPDATE pos.item SET usuarioultmmodificacion = $2, fechaultmmodificacion = now()
+             WHERE item_id = $1 RETURNING 1`,
+      values: [id, usuario],
+    });
+    if (!existe.rows.length) return false;
+    // Una sola sentencia (atómica): se reescriben las líneas 1..n y se borran las que sobran.
+    await this.client.query({
+      text: `WITH nuevas AS (
+               INSERT INTO pos.item_desc_larga (item_id, nro_linea, descripcion)
+               SELECT $1, t.n, t.d FROM unnest($2::text[]) WITH ORDINALITY AS t(d, n)
+               ON CONFLICT (item_id, nro_linea) DO UPDATE SET descripcion = EXCLUDED.descripcion
+             )
+             DELETE FROM pos.item_desc_larga WHERE item_id = $1 AND nro_linea > $3`,
+      values: [id, lineas, lineas.length],
+    });
+    return true;
   }
 
   async create(codigo: CodigoItem, valores: Cambios, usuario: string): Promise<number> {

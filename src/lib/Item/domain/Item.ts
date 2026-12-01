@@ -62,6 +62,8 @@ export interface ItemDetalle {
   diasReposicion: number | null;
   lealtadComercial: CodigoDesc;
   gravadoIva: CodigoDesc;
+  /** Líneas de descripción extendida; 0 = no tiene. */
+  lineasDescExtendida: number;
 }
 
 type Significados = Readonly<Record<string, string>>;

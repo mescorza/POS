@@ -10,6 +10,13 @@ export const ID = 2000000000;
 export function sinSecuencia(client: PoolClient, desde: number): Pick<Pool, "query"> {
   let siguiente = desde;
   const query = (consulta: { text: string; values: unknown[] }) => {
+    // Líneas de descripción extendida: el id sale de la numeración de línea.
+    if (consulta.text.includes("INSERT INTO pos.item_desc_larga (item_id,")) {
+      const text = consulta.text
+        .replace("INSERT INTO pos.item_desc_larga (item_id,", "INSERT INTO pos.item_desc_larga (item_desc_larga_id, item_id,")
+        .replace("SELECT $1, t.n", "OVERRIDING SYSTEM VALUE SELECT 2000000000 + t.n, $1, t.n");
+      return client.query({ text, values: consulta.values });
+    }
     if (!consulta.text.startsWith("INSERT INTO pos.item (")) return client.query(consulta);
     const values = [...consulta.values, siguiente++];
     const text = consulta.text
