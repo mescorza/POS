@@ -29,7 +29,8 @@ import { MAESTROS, buscarEnMaestro } from "./itemMaestros";
  * F6 crea un ítem, F7 abre su descripción extendida, F4 modifica y F5 (o F1) graba. Al editar: Enter avanza; en un
  * campo de maestro Enter/F2 abre la lista; los de valores fijos se cambian con
  * una tecla.
- * F3 (Eliminar) queda visible y pendiente.
+ * F3 elimina el ítem de forma lógica: lo deja Inactivo (y, si ya lo está, lo
+ * reactiva como Vigente), pidiendo confirmación.
  */
 export interface ItemMaintenancePageProps {
   onBack: () => void;
@@ -43,7 +44,13 @@ const DEBOUNCE_MS = 250;
 
 type Pantalla = 1 | 2;
 
-const ELIMINAR_PENDIENTE = "Eliminar (F3): pendiente de implementar.";
+/** Eliminar es lógico: el ítem pasa a Inactivo, y de Inactivo vuelve a Vigente. */
+interface CambioEstado {
+  id: number;
+  codigo: string;
+  /** Estado al que pasa: I (Inactivo) o V (Vigente). */
+  nuevo: "I" | "V";
+}
 /** Teclas que el navegador usaría para recargar o abrir su ayuda. */
 const TECLAS_DEL_NAVEGADOR = ["F1", "F5"];
 
@@ -81,6 +88,7 @@ export function ItemMaintenancePage({ onBack, usuario }: ItemMaintenancePageProp
   const [borrador, setBorrador] = React.useState<Borrador | null>(null);
   const [creating, setCreating] = React.useState(false);
   const [descExt, setDescExt] = React.useState(false);
+  const [cambioEstado, setCambioEstado] = React.useState<CambioEstado | null>(null);
   const [confirmingDiscard, setConfirmingDiscard] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
   const [saveError, setSaveError] = React.useState<string | null>(null);
@@ -206,6 +214,34 @@ export function ItemMaintenancePage({ onBack, usuario }: ItemMaintenancePageProp
     if (!resultado || openId === null) return;
     setNote(resultado === "grabada" ? "Descripción extendida grabada." : "Descripción extendida eliminada.");
     gateway.getById(openId).then(setDetail, () => undefined);
+  };
+
+  /** F3 sobre un ítem (el de la ficha o el seleccionado en la lista). */
+  const askEstado = (id: number, codigo: string, estado: string) => {
+    if (estado === "E") {
+      setNote(`El ítem ${codigo} está en estado Eliminado.`);
+      return;
+    }
+    setNote(null);
+    setCambioEstado({ id, codigo, nuevo: estado === "I" ? "V" : "I" });
+  };
+
+  const changeEstado = async () => {
+    if (!cambioEstado || saving) return;
+    const { id, codigo, nuevo } = cambioEstado;
+    setCambioEstado(null);
+    setSaving(true);
+    try {
+      const saved = await gateway.update(id, { estado: nuevo }, usuario);
+      if (openId === id) setDetail(saved);
+      keepId.current = id;
+      setReloadKey((k) => k + 1);
+      setNote(nuevo === "I" ? `Ítem ${codigo} eliminado (Inactivo).` : `Ítem ${codigo} reactivado (Vigente).`);
+    } catch (e) {
+      setSaveError(mensaje(e));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const startEdit = () => {
@@ -400,7 +436,7 @@ export function ItemMaintenancePage({ onBack, usuario }: ItemMaintenancePageProp
         return;
       case "F3":
         event.preventDefault();
-        setNote(ELIMINAR_PENDIENTE);
+        if (detail) askEstado(detail.id, `${detail.codItem1}-${detail.codItem2}`, detail.estado.codigo);
         return;
       case "PageDown":
       case "PageUp":
@@ -427,7 +463,7 @@ export function ItemMaintenancePage({ onBack, usuario }: ItemMaintenancePageProp
         return;
       case "F3":
         event.preventDefault();
-        setNote(ELIMINAR_PENDIENTE);
+        if (selected) askEstado(selected.id, selected.codigoItem, selected.estado.codigo);
         return;
       case "Enter":
         event.preventDefault();
@@ -475,6 +511,12 @@ export function ItemMaintenancePage({ onBack, usuario }: ItemMaintenancePageProp
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     if (TECLAS_DEL_NAVEGADOR.includes(event.key)) event.preventDefault();
+    if (cambioEstado || saving) {
+      event.preventDefault();
+      if (cambioEstado && event.key === "Enter") void changeEstado();
+      else if (cambioEstado && event.key === "Escape") setCambioEstado(null);
+      return;
+    }
     if (searching) handleSearchKeyDown(event);
     else if (editing) handleEditKeyDown(event);
     else if (inDetail) handleDetailKeyDown(event);
@@ -499,6 +541,13 @@ export function ItemMaintenancePage({ onBack, usuario }: ItemMaintenancePageProp
         onFocus={(e) => setAyuda((e.target as HTMLElement).dataset?.ayuda ?? "")}
         ref={bodyRef}
       >
+        {cambioEstado && (
+          <p style={alerta}>
+            {cambioEstado.nuevo === "I"
+              ? `¿Desea eliminar el ítem ${cambioEstado.codigo}? Queda Inactivo. Enter = Sí, Esc = No`
+              : `El ítem ${cambioEstado.codigo} está Inactivo. ¿Desea reactivarlo (Vigente)? Enter = Sí, Esc = No`}
+          </p>
+        )}
         {confirmingDiscard && <p style={alerta}>¿Descartar los cambios? Enter = Sí, Esc = No</p>}
         {saving && <p style={{ margin: "0 0 6px" }}>Grabando...</p>}
         {note && <p style={aviso}>{note}</p>}
@@ -596,7 +645,7 @@ export function ItemMaintenancePage({ onBack, usuario }: ItemMaintenancePageProp
                   { key: "AvPág/RePág", label: pantalla === 1 ? "Atributos físicos" : "Datos comerciales" },
                   { key: "Tab", label: "Campo" },
                   { key: "F2", label: "Buscar" },
-                  { key: "F3", label: "Eliminar (pendiente)" },
+                  { key: "F3", label: "Eliminar" },
                   { key: "F4", label: "Modificar" },
                   { key: "F6", label: "Nuevo" },
                   { key: "F7", label: "Desc. Extendida" },
@@ -610,7 +659,7 @@ export function ItemMaintenancePage({ onBack, usuario }: ItemMaintenancePageProp
                   { key: "F2", label: "Buscar" },
                   { key: "Enter", label: "Consultar" },
                   { key: "F6", label: "Nuevo" },
-                  { key: "F3", label: "Eliminar (pendiente)" },
+                  { key: "F3", label: "Eliminar" },
                   { key: "F9", label: "Volver" },
                 ]
         }

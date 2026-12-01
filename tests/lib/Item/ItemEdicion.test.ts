@@ -258,6 +258,18 @@ describe("API PATCH /items/:id", () => {
     await rechaza({ proveedorId: otroProveedor }, "ya lo usa el ítem Z9Z-009", 409);
   });
 
+  it("eliminar es lógico: pasa a Inactivo (I) y se reactiva como Vigente (V), sin tocar el resto", async () => {
+    const antes = await fila();
+    const r = await modificar({ estado: "I" });
+    expect(r.status).toBe(200);
+    expect(r.body.estado).toEqual({ codigo: "I", descripcion: "Inactivo" });
+    expect(await diferencias(antes, await fila())).toEqual({ codestado: "I" });
+    expect(await client.query("SELECT 1 FROM pos.item WHERE item_id = $1", [ID])).toHaveProperty("rowCount", 1);
+
+    expect((await modificar({ estado: "V" })).body.estado.codigo).toBe("V");
+    expect(await diferencias(antes, await fila())).toEqual({});
+  });
+
   it("responde 404 si el ítem no existe y 400 si falta el usuario o los cambios", async () => {
     expect((await modificar({ descripcion: "X" }, ID + 50)).status).toBe(404);
     expect((await modificar({ descripcion: "X" }, ID, " ")).status).toBe(400);

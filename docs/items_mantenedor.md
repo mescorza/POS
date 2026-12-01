@@ -8,7 +8,7 @@ Las tablas se usan tal como están; no se modifican.
 ## 1. Decisiones
 
 1. **Códigos:** `item_id` es secuencial. `coditem1`, `coditem2` y `codempresa` los digita el usuario.
-2. **F3 (Eliminar)** queda visible y pendiente.
+2. **F3 (Eliminar)** es una eliminación lógica por estado: el ítem queda Inactivo (§3 quinquies).
 3. **Costo Promedio** = `preciocosto`.
 4. **Estado** = `codestado`, en el recuadro junto a Desc. Corta.
 5. **Índice Marca** queda libre por ahora.
@@ -57,7 +57,7 @@ Las tablas se usan tal como están; no se modifican.
 | Proveedor, Tipo de Ítem | Obligatorios; deben existir |
 | Origen, Aplicación, Familia | Opcionales; deben existir |
 | Sub-Familia | Opcional; requiere Familia y debe ser de ella. Cambiar de Familia la deja en blanco |
-| Estado | V, O o I. "E" (Eliminado) no se puede asignar: eliminar está pendiente |
+| Estado | V, O o I. "E" (Eliminado) no se puede asignar: eliminar es dejar el ítem Inactivo (§3 quinquies) |
 | Item WEB, Lealtad, IVA | S, N o en blanco |
 | Seriado | Sí (1) o No (0) |
 | Rot. Logística | A, M, B o en blanco |
@@ -134,6 +134,18 @@ sin valor (`NULL`).
   línea o más de 100 caracteres, o si hay más líneas que el máximo; 404 si el ítem no existe).
   La ficha (`GET /items/:id`) incluye `lineasDescExtendida`.
 - No se implementa el bloqueo "Registro en Uso".
+
+## 3 quinquies. Eliminar (F3)
+
+- `F3`, desde la lista (el ítem seleccionado) o desde la ficha, pide confirmar (`Enter` = Sí, `Esc` =
+  No) y deja el ítem **Inactivo** (`codestado` = `I`). El registro no se borra.
+- Sobre un ítem que ya está Inactivo, `F3` ofrece reactivarlo (**Vigente**, `V`).
+- Un ítem en estado Eliminado (`E`, datos migrados) no cambia: se avisa.
+- Los ítems inactivos siguen apareciendo en la lista, con su estado. También se puede cambiar el
+  estado con `F4` (Vigente, Obsoleto, Inactivo).
+- Usa `PATCH /items/:id` con `{ cambios: { estado }, usuario }` y anota quién y cuándo modificó.
+- No se implementan los motivos de bloqueo de la especificación (saldo, notas de venta, pedidos,
+  órdenes de compra, fórmulas, recepción de servicio técnico) ni la confirmación con el WMS.
 
 ## 4. Campos
 
