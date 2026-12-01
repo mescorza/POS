@@ -137,7 +137,7 @@ const MAIN_MENU_OPTIONS: MainMenuOption[] = [
             action: "item-producto",
             label: "Mantención de Items/Productos",
             boundedContext: "Item / Producto",
-            entryUseCase: "Pendiente",
+            entryUseCase: "ItemSearch / Create / Edit",
           },
           {
             code: "02",
@@ -153,7 +153,7 @@ const MAIN_MENU_OPTIONS: MainMenuOption[] = [
             label: "Mantención de Marcas",
             boundedContext: "Item / Producto",
             entryUseCase: "TablaMaestraSearch / Create / Edit",
-            tabla: "indice_marca",
+            tabla: "marca",
           },
           {
             code: "04",

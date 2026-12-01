@@ -14,6 +14,8 @@ import * as React from "react";
  */
 export interface LookupRow {
   id: string;
+  /** Código a mostrar, cuando `id` es una clave interna. */
+  code?: string;
   name: string;
 }
 
@@ -249,7 +251,7 @@ export function PosLookupPopup({
                   <tr key={row.id} onClick={() => onSelect(row)} style={{ cursor: "pointer" }}>
                     <td style={cell}>
                       {isSel ? "»" : " "}
-                      {row.id}
+                      {row.code ?? row.id}
                     </td>
                     <td style={cell}>{row.name}</td>
                   </tr>
